@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Navaja &amp; Brillo | Tienda para barberías y salones</title>
+<style>
+:root{--osc:#1f2a37;--pri:#8c2f5a;--oro:#c9a227;--fon:#faf7f5;--bor:#e4dcd7;--txt:#22262b;--ok:#1d7a4c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--fon);color:var(--txt);line-height:1.45;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1 0 auto;width:100%}
+h1,h2,h3{font-family:Georgia,serif;margin-bottom:10px}
+a{color:inherit;text-decoration:none;cursor:pointer}
+header{background:var(--osc);color:#fff;display:flex;gap:18px;align-items:center;padding:12px 28px;flex-wrap:wrap}
+.logo{font:bold 22px Georgia,serif;color:var(--oro)}
+header form{flex:1;display:flex;min-width:220px}
+header input{flex:1;border-radius:6px 0 0 6px}
+header button{border-radius:0 6px 6px 0}
+header nav{display:flex;gap:14px;font-size:14px}
+.cats{background:#fff;border-bottom:1px solid var(--bor);padding:9px 28px;display:flex;gap:22px;flex-wrap:wrap;font-weight:600}
+main{max-width:1120px;margin:auto;padding:22px}
+input,select{padding:9px 11px;border:1px solid var(--bor);font:inherit;background:#fff}
+button,.btn{background:var(--pri);color:#fff;border:0;padding:10px 18px;border-radius:6px;font:600 14px 'Segoe UI',Arial;cursor:pointer;display:inline-block}
+.sec{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+.hero{background:linear-gradient(120deg,var(--osc),var(--pri));color:#fff;border-radius:12px;padding:38px;margin-bottom:24px}
+.hero p{margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--bor);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:7px}
+.img{background:#f1e9e4;border-radius:8px;display:flex;align-items:center;justify-content:center;height:140px}
+.img svg{width:90px;height:90px;fill:none;stroke:var(--pri);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.precio{font-weight:700;font-size:18px}
+.fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:start}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.panel{background:#fff;border:1px solid var(--bor);border-radius:10px;padding:18px;margin-bottom:16px}
+.panel label{display:block;font-size:14px;font-weight:600;margin:8px 0 3px}
+.panel input:not([type=checkbox]):not([type=range]),.panel select{width:100%;border-radius:6px}
+.panel .chk{font-weight:400;display:flex;gap:8px;margin:10px 0}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid var(--bor);padding:9px;text-align:left;font-size:14px}
+.pasos{display:flex;margin:14px 0}
+.pasos div{flex:1;text-align:center;border-top:5px solid var(--bor);padding-top:6px;font-size:13px}
+.pasos .on{border-color:var(--ok);font-weight:700}
+#aviso{position:fixed;right:18px;bottom:18px;background:var(--ok);color:#fff;padding:12px 18px;border-radius:8px;display:none}
+footer{background:var(--osc);color:#cfd5dc;text-align:center;padding:16px;font-size:13px;margin-top:26px}
+@media(max-width:700px){.cols,.dos{grid-template-columns:1fr}header,.cats{padding:10px 14px}header form{order:3;flex-basis:100%}.hero{padding:22px}.grid{grid-template-columns:1fr 1fr}main{padding:14px}}
+/* Modo wireframe (?wf): sin color, sin imágenes, sin tipografía definitiva */
+.wf,.wf *{font-family:'Courier New',monospace!important;color:#333!important;border-radius:0!important}
+.wf,.wf header,.wf footer,.wf .cats,.wf .hero,.wf .card,.wf .panel,.wf input,.wf select{background:#fff!important;border:1px solid #777}
+.wf button,.wf .btn{background:#ddd!important;border:1px solid #555}
+.wf .img{background:linear-gradient(to top right,#eee calc(50% - 1px),#999,#eee calc(50% + 1px))!important;border:1px solid #999}
+.wf .img svg{display:none}
+.wf .pasos .on{border-color:#555}
+.wf #aviso{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#inicio">✂ Navaja &amp; Brillo</a>
+  <form onsubmit="buscar(event)"><input id="q" placeholder="Buscar máquinas, tintes, esmaltes..." aria-label="Buscar"><button>Buscar</button></form>
+  <nav id="nav"></nav>
+</header>
+<div class="cats" id="cats"></div>
+<main id="app"></main>
+<footer>🔒 Pago seguro · Tratamiento de datos según la Ley 1581 de 2012 · Prototipo académico</footer>
+<div id="aviso" role="status"></div>
+<script>
+const ICONOS={
+maquina:'<rect x="34" y="28" width="32" height="62" rx="9"/><path d="M34 28V14h32v14M40 14V6M48 14V6M56 14V6M62 14V6"/><circle cx="50" cy="52" r="5"/>',
+tijera:'<circle cx="28" cy="76" r="12"/><circle cx="72" cy="76" r="12"/><path d="M36 67 70 10M64 67 30 10"/>',
+frasco:'<rect x="30" y="34" width="40" height="56" rx="8"/><path d="M42 34V20h16v14M42 20h-14M38 54h24M38 66h24"/>',
+esmalte:'<rect x="28" y="50" width="44" height="40" rx="10"/><rect x="40" y="10" width="20" height="40" rx="4"/>',
+secador:'<path d="M20 24h44a20 20 0 0 1 0 40H20zM52 64l8 28h16l-8-30M20 30H8v28h12"/><circle cx="62" cy="44" r="8"/>',
+silla:'<path d="M28 12h30v42H28zM22 54h54v12H22zM50 66v18M30 90h40M76 54l10-16"/>'};
+const CATS=['Barbería','Cabello','Uñas y piel','Equipos'];
+const BASE=[
+[1,'Máquina de corte inalámbrica','Barbería','Profix',189900,4.8,'maquina'],
+[2,'Tijeras profesionales 6"','Barbería','Acero Uno',74900,4.6,'tijera'],
+[3,'Cera mate fijación fuerte','Barbería','Don Barba',32900,4.5,'frasco'],
+[4,'Shampoo sin sal 1 L','Cabello','Keravit',45900,4.4,'frasco'],
+[5,'Tinte en crema 90 g','Cabello','Cromia',18900,4.2,'frasco'],
+[6,'Secador iónico 2200 W','Equipos','Profix',159900,4.7,'secador'],
+[7,'Kit 6 esmaltes semipermanentes','Uñas y piel','Gloss',68900,4.6,'esmalte'],
+[8,'Mascarilla facial de arcilla','Uñas y piel','Keravit',27900,4.3,'frasco'],
+[9,'Silla hidráulica de barbero','Equipos','Acero Uno',1290000,4.9,'silla']];
+const DEMO=location.search.includes('demo'), WF=location.search.includes('wf');
+if(WF)document.body.className='wf';
+const lee=(k,d)=>DEMO?d:JSON.parse(localStorage.getItem('nb_'+k))??d;
+let S={prods:lee('prods',BASE),carro:lee('carro',DEMO?{1:1,3:2}:{}),fav:lee('fav',DEMO?[1,7,9]:[]),user:lee('user',DEMO?{n:'Cliente Demo',c:'cliente@demo.co',d:'Calle 10 # 20-30, Medellín'}:null),
+ pedidos:lee('pedidos',DEMO?[{id:'NB-1024',fecha:'28/12/2026',total:255700,estado:2}]:[]),f:{q:'',cat:'',marca:'',max:1500000,orden:'rel'},volver:'perfil'};
+const guarda=()=>['prods','carro','fav','user','pedidos'].forEach(k=>DEMO||localStorage.setItem('nb_'+k,JSON.stringify(S[k])));
+const $=s=>document.querySelector(s), din=n=>'$ '+n.toLocaleString('es-CO'), prod=id=>S.prods.find(p=>p[0]==id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const img=(p,h)=>`<div class="img" ${h?`style="height:${h}px"`:''} role="img" aria-label="${esc(p[1])}"><svg viewBox="0 0 100 100">${ICONOS[p[6]]}</svg></div>`;
+const tarjeta=p=>`<article class="card"><a href="#producto/${p[0]}">${img(p)}<h3>${esc(p[1])}</h3></a><small>${esc(p[3])} · ★ ${p[5]}</small><span class="precio">${din(p[4])}</span><div class="fila"><button onclick="agregar(${p[0]})">Agregar 🛒</button><button class="sec" onclick="favorito(${p[0]})" aria-label="Favorito">${S.fav.includes(p[0])?'♥':'♡'}</button></div></article>`;
+const rejilla=l=>l.length?`<div class="grid">${l.map(tarjeta).join('')}</div>`:'<div class="panel">No hay productos para mostrar. <a class="btn" href="#catalogo" onclick="limpiar()">Ver catálogo</a></div>';
+const total=()=>Object.entries(S.carro).reduce((t,[id,c])=>t+prod(id)[4]*c,0);
+const envio=()=>total()>=200000?0:12000;
+function aviso(t){const a=$('#aviso');a.textContent=t;a.style.display='block';clearTimeout(a.t);a.t=setTimeout(()=>a.style.display='none',2000)}
+function agregar(id){S.carro[id]=(S.carro[id]||0)+1;guarda();pintar();aviso('Producto agregado al carrito')}
+function cantidad(id,d){S.carro[id]+=d;if(S.carro[id]<1)delete S.carro[id];guarda();pintar()}
+function favorito(id){const i=S.fav.indexOf(id);i<0?S.fav.push(id):S.fav.splice(i,1);guarda();pintar();aviso(i<0?'Guardado en favoritos':'Quitado de favoritos')}
+function limpiar(){S.f={q:'',cat:'',marca:'',max:1500000,orden:'rel'};$('#q').value='';if(location.hash=='#catalogo')pintar()}
+function buscar(e){e.preventDefault();S.f.q=$('#q').value;location.hash=='#catalogo'?pintar():location.hash='catalogo'}
+function filtro(k,v){S.f[k]=v;pintar()}
+function categoria(c){limpiar();S.f.cat=c;location.hash=='#catalogo'?pintar():location.hash='catalogo'}
+function entrar(e,nuevo){e.preventDefault();const f=e.target;const c=f.correo.value;S.user={n:nuevo?f.nombre.value:c.split('@')[0],c,d:''};guarda();location.hash=S.volver;S.volver='perfil';aviso('Sesión iniciada')}
+function salir(){S.user=null;guarda();location.hash='inicio';pintar()}
+function perfil(e){e.preventDefault();S.user.n=e.target.nombre.value;S.user.d=e.target.dir.value;guarda();aviso('Perfil actualizado')}
+function pagar(e){e.preventDefault();const f=e.target;S.user.d=f.dir.value;const id='NB-'+(1025+S.pedidos.length);S.pedidos.unshift({id,fecha:new Date().toLocaleDateString('es-CO'),total:total()+envio(),estado:0});S.carro={};guarda();location.hash='confirmacion'}
+function nuevoProd(e){e.preventDefault();const f=e.target;S.prods.push([Math.max(0,...S.prods.map(p=>p[0]))+1,f.nombre.value,f.cat.value,f.marca.value,+f.precio.value,5,'frasco']);guarda();pintar();aviso('Producto publicado')}
+function borrarProd(id){S.prods=S.prods.filter(p=>p[0]!=id);delete S.carro[id];S.fav=S.fav.filter(x=>x!=id);guarda();pintar()}
+const opciones=(l,v,t)=>(t?`<option value="">${t}</option>`:'')+l.map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('');
+const campo=(t,n,extra='')=>`<label>${t}<input name="${n}" required ${extra}></label>`;
+const resumen=()=>`<p>Subtotal: ${din(total())}</p><p>Envío: ${envio()?din(envio()):'Gratis'}</p><p class="precio">Total: ${din(total()+envio())}</p>`;
+
+const V={
+inicio:()=>`<section class="hero"><h1>Todo para tu barbería o salón</h1><p>Productos y equipos profesionales con envío a toda Colombia. Envío gratis desde ${din(200000)}.</p><a class="btn" href="#catalogo" onclick="limpiar()">Ver catálogo</a></section>
+ <h2>Categorías</h2><div class="grid">${CATS.map((c,i)=>`<a class="card" onclick="categoria('${c}')">${img(['',c,'','','','',['tijera','frasco','esmalte','secador'][i]],90)}<h3>${c}</h3></a>`).join('')}</div><br>
+ <h2>Más vendidos</h2>${rejilla(S.prods.slice(0,4))}`,
+catalogo:()=>{const f=S.f;let l=S.prods.filter(p=>(p[1]+p[2]+p[3]).toLowerCase().includes(f.q.toLowerCase())&&(!f.cat||p[2]==f.cat)&&(!f.marca||p[3]==f.marca)&&p[4]<=f.max);
+ if(f.orden=='asc')l.sort((a,b)=>a[4]-b[4]);if(f.orden=='desc')l.sort((a,b)=>b[4]-a[4]);
+ return `<h1>Catálogo</h1><p>${l.length} productos ${f.q?'para “'+esc(f.q)+'”':''}</p><div class="cols"><aside class="panel"><h3>Filtros</h3>
+ <label>Categoría<select onchange="filtro('cat',this.value)">${opciones(CATS,f.cat,'Todas')}</select></label>
+ <label>Marca<select onchange="filtro('marca',this.value)">${opciones([...new Set(S.prods.map(p=>p[3]))],f.marca,'Todas')}</select></label>
+ <label>Precio máximo: ${din(+f.max)}<input type="range" min="20000" max="1500000" step="10000" value="${f.max}" onchange="filtro('max',+this.value)"></label>
+ <label>Ordenar<select onchange="filtro('orden',this.value)">${[['rel','Relevancia'],['asc','Menor precio'],['desc','Mayor precio']].map(([v,t])=>`<option value="${v}" ${f.orden==v?'selected':''}>${t}</option>`).join('')}</select></label><br>
+ <button class="sec" onclick="limpiar()">Limpiar filtros</button></aside><section>${rejilla(l)}</section></div>`},
+producto:id=>{const p=prod(id)||S.prods[0];return `<p><a href="#catalogo">← Volver al catálogo</a></p><br><div class="dos"><div class="panel">${img(p,320)}</div><div class="panel"><h1>${esc(p[1])}</h1><p>${esc(p[3])} · ${p[2]} · ★ ${p[5]}</p><p class="precio">${din(p[4])}</p><p>Producto de uso profesional. Disponible para entrega en 2 a 4 días hábiles. Garantía de 6 meses.</p><br><div class="fila"><button onclick="agregar(${p[0]})">Agregar al carrito</button><button class="sec" onclick="favorito(${p[0]})">${S.fav.includes(p[0])?'♥ En favoritos':'♡ Favorito'}</button></div></div></div><h2>También te puede interesar</h2>${rejilla(S.prods.filter(x=>x[2]==p[2]&&x!=p).slice(0,3))}`},
+carrito:()=>{const l=Object.entries(S.carro);return `<h1>Carrito de compras</h1>`+(l.length?`<div class="dos"><div>${l.map(([id,c])=>{const p=prod(id);return `<div class="panel fila"><div style="width:110px">${img(p,90)}</div><div style="flex:1"><b>${esc(p[1])}</b><p>${din(p[4])}</p></div><button class="sec" onclick="cantidad(${id},-1)">−</button><b>${c}</b><button class="sec" onclick="cantidad(${id},1)">+</button></div>`}).join('')}</div><div class="panel"><h3>Resumen</h3>${resumen()}<br><a class="btn" href="#pago">Continuar al pago</a></div></div>`:'<div class="panel">Tu carrito está vacío. <a class="btn" href="#catalogo">Ir al catálogo</a></div>')},
+pago:()=>{if(!total())return V.carrito();if(!S.user){S.volver='pago';return V.login()}return `<h1>Finalizar compra</h1><div class="pasos"><div class="on">1. Carrito</div><div class="on">2. Envío y pago</div><div>3. Confirmación</div></div><form class="dos" onsubmit="pagar(event)"><div class="panel"><h3>Datos de envío</h3>${campo('Nombre','nombre',`value="${esc(S.user.n)}"`)}${campo('Dirección y ciudad','dir',`value="${esc(S.user.d)}"`)}${campo('Teléfono','tel','type="tel" pattern="[0-9]{7,10}" placeholder="3001234567"')}</div>
+ <div class="panel"><h3>Pago 🔒</h3><label>Medio de pago<select><option>Tarjeta de crédito o débito</option><option>PSE</option><option>Contra entrega</option></select></label><p><small>Simulación: los datos de la tarjeta los capturaría la pasarela de pago; la tienda no los almacena.</small></p>${resumen()}<label class="chk"><input type="checkbox" required> Autorizo el tratamiento de mis datos personales</label><button>Confirmar pedido</button></div></form>`},
+confirmacion:()=>{const p=S.pedidos[0];return `<div class="panel" style="text-align:center"><h1>✅ ¡Pedido confirmado!</h1><p>Pedido <b>${p?p.id:''}</b>. Te enviaremos las novedades a tu correo.</p><br><a class="btn" href="#pedidos">Seguir mi pedido</a></div>`},
+login:()=>`<div class="dos"><form class="panel" onsubmit="entrar(event)"><h2>Iniciar sesión</h2>${campo('Correo','correo','type="email"')}${campo('Contraseña','clave','type="password" minlength="8"')}<p><a onclick="aviso('Enviamos un enlace de recuperación a tu correo')">¿Olvidaste tu contraseña?</a></p><br><button>Ingresar</button></form>
+ <form class="panel" onsubmit="entrar(event,true)"><h2>Crear cuenta</h2>${campo('Nombre completo','nombre')}${campo('Correo','correo','type="email"')}${campo('Contraseña (mínimo 8 caracteres)','clave','type="password" minlength="8"')}<label class="chk"><input type="checkbox" required> Acepto la política de privacidad</label><button>Registrarme</button></form></div>`,
+perfil:()=>!S.user?V.login():`<h1>Mi perfil</h1><div class="cols"><aside class="panel"><p><a href="#perfil">👤 Mis datos</a></p><p><a href="#pedidos">📦 Mis pedidos</a></p><p><a href="#favoritos">♥ Favoritos</a></p><p><a href="#admin">⚙ Administrar catálogo</a></p><br><button class="sec" onclick="salir()">Cerrar sesión</button></aside><form class="panel" onsubmit="perfil(event)">${campo('Nombre','nombre',`value="${esc(S.user.n)}"`)}<label>Correo<input value="${esc(S.user.c)}" disabled></label>${campo('Dirección de envío','dir',`value="${esc(S.user.d)}"`)}<br><button>Guardar cambios</button></form></div>`,
+favoritos:()=>`<h1>Mis favoritos</h1>${rejilla(S.prods.filter(p=>S.fav.includes(p[0])))}`,
+pedidos:()=>!S.user?V.login():`<h1>Seguimiento de pedidos</h1>${S.pedidos.map(p=>`<div class="panel"><h3>Pedido ${p.id}</h3><p>${p.fecha} · ${din(p.total)}</p><div class="pasos">${['Recibido','Preparando','En camino','Entregado'].map((e,i)=>`<div class="${i<=p.estado?'on':''}">${e}</div>`).join('')}</div></div>`).join('')||'<div class="panel">Aún no tienes pedidos.</div>'}`,
+admin:()=>`<h1>Administración del catálogo</h1><p>Vista del rol administrador.</p><form class="panel fila" onsubmit="nuevoProd(event)"><input name="nombre" placeholder="Nombre" required><input name="marca" placeholder="Marca" required><select name="cat">${opciones(CATS)}</select><input name="precio" type="number" min="1000" placeholder="Precio" required><button>Agregar producto</button></form><table><tr><th>Producto</th><th>Categoría</th><th>Marca</th><th>Precio</th><th>Acción</th></tr>${S.prods.map(p=>`<tr><td>${esc(p[1])}</td><td>${p[2]}</td><td>${esc(p[3])}</td><td>${din(p[4])}</td><td><button class="sec" onclick="borrarProd(${p[0]})">Eliminar</button></td></tr>`).join('')}</table>`};
+
+function pintar(){const [r,a]=(location.hash.slice(1)||'inicio').split('/');
+ $('#app').innerHTML=(V[r]||V.inicio)(a);
+ $('#cats').innerHTML=CATS.map(c=>`<a onclick="categoria('${c}')">${c}</a>`).join('');
+ const n=Object.values(S.carro).reduce((x,y)=>x+y,0);
+ $('#nav').innerHTML=`<a href="#${S.user?'perfil':'login'}">👤 ${S.user?esc(S.user.n.split(' ')[0]):'Ingresar'}</a><a href="#favoritos">♥ ${S.fav.length}</a><a href="#pedidos">📦 Pedidos</a><a href="#carrito">🛒 ${n}</a>`}
+onhashchange=()=>{pintar();scrollTo(0,0)};
+pintar();
+</script>
+</body>
+</html>
